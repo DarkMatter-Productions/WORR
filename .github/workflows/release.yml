@@ -16,6 +16,7 @@ concurrency:
 jobs:
   prepare:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[release]')
+    timeout-minutes: 30
     runs-on: ubuntu-24.04
     outputs:
       matrix: ${{ steps.matrix.outputs.matrix }}
@@ -111,6 +112,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix: ${{ fromJson(needs.prepare.outputs.matrix) }}
+    timeout-minutes: 180
     runs-on: ${{ matrix.runner }}
     env:
       WORR_CHANNEL: stable
@@ -173,6 +175,7 @@ jobs:
         if: matrix.os == 'windows'
         uses: msys2/setup-msys2@66cd2cce69caa17b53920067426061ca1de3a884 # v2.32.0
         with:
+          cache: true
           msystem: MINGW64
           update: true
           install: >-
@@ -323,6 +326,7 @@ jobs:
   release_candidate:
     needs: [prepare, build]
     if: needs.prepare.result == 'success'
+    timeout-minutes: 180
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -429,6 +433,7 @@ jobs:
   authorize_release:
     needs: [prepare, build, release_candidate]
     if: needs.release_candidate.result == 'success'
+    timeout-minutes: 180
     runs-on: ubuntu-24.04
     environment: stable-release-signing
     permissions:
@@ -554,6 +559,7 @@ jobs:
   publish_release:
     needs: [prepare, build, release_candidate, authorize_release]
     if: needs.authorize_release.result == 'success'
+    timeout-minutes: 180
     runs-on: ubuntu-24.04
     environment: stable-release-publishing
     permissions:

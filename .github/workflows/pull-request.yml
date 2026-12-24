@@ -8,11 +8,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: pull-request-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event_name }}-pull-request-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   python:
+    timeout-minutes: 120
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout
@@ -113,6 +114,7 @@ jobs:
 
   renderer-opengl:
     name: External renderer — OpenGL
+    timeout-minutes: 120
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout
@@ -159,6 +161,7 @@ jobs:
 
   renderer-vulkan:
     name: External renderer — native Vulkan shaders
+    timeout-minutes: 120
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout
@@ -207,6 +210,7 @@ jobs:
 
   renderer-rtx:
     name: External renderer — RTX/VKPT shaders
+    timeout-minutes: 120
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout
@@ -273,6 +277,7 @@ jobs:
             os: macos
             archive_format: tar.gz
             has_installer: false
+    timeout-minutes: 120
     runs-on: ${{ matrix.runner }}
     steps:
       - name: Checkout
@@ -316,6 +321,7 @@ jobs:
         if: matrix.os == 'windows'
         uses: msys2/setup-msys2@66cd2cce69caa17b53920067426061ca1de3a884 # v2.32.0
         with:
+          cache: true
           msystem: MINGW64
           update: true
           install: >-
