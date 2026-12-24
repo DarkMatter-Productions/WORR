@@ -1,8 +1,6 @@
 name: Nightly Release
 
 on:
-  schedule:
-    - cron: "50 23 * * *"
   workflow_dispatch:
     inputs:
       force:
